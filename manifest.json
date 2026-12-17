@@ -1,0 +1,13 @@
+{
+  "name": "cpu-usage",
+  "displayName": "CPU Usage",
+  "version": "0.1.0",
+  "description": "CPU, load and memory usage of the CloudCLI host (reads /proc, negligible overhead).",
+  "author": "yavcdev",
+  "icon": "icon.svg",
+  "type": "module",
+  "slot": "tab",
+  "entry": "index.js",
+  "server": "server.js",
+  "permissions": []
+}
