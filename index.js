@@ -171,6 +171,7 @@ export function mount(container, api) {
 }
 
 function drawSpark(canvas, c) {
+  if (!canvas) return;
   function draw() {
     const ctx = canvas.getContext('2d');
     const w = canvas.width;
