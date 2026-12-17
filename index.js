@@ -22,8 +22,8 @@ const state = {
 
 function colors() {
   return state.theme === 'dark'
-    ? { bg: 'rgba(19,19,31,.92)', border: '#26263a', text: '#e2e0f0', muted: '#8a87a8', accent: '#fbbf24', ok: '#34d399', warn: '#f59e0b', high: '#f43f5e' }
-    : { bg: 'rgba(255,255,255,.94)', border: '#e4e2ea', text: '#1a1926', muted: '#77738f', accent: '#d97706', ok: '#059669', warn: '#d97706', high: '#e11d48' };
+    ? { bg: 'rgba(19,19,31,.92)', surface: '#13131f', border: '#26263a', text: '#e2e0f0', muted: '#8a87a8', accent: '#fbbf24', ok: '#34d399', warn: '#f59e0b', high: '#f43f5e' }
+    : { bg: 'rgba(255,255,255,.94)', surface: '#ffffff', border: '#e4e2ea', text: '#1a1926', muted: '#77738f', accent: '#d97706', ok: '#059669', warn: '#d97706', high: '#e11d48' };
 }
 
 function pctColor(p, c) {
@@ -38,6 +38,14 @@ function barHtml(label, pct, c) {
         <span style="display:block;height:100%;width:${pct}%;background:${pctColor(pct, c)};transition:width .5s ease"></span>
       </span>
       <span style="font-size:0.62rem;font-weight:600;width:30px;text-align:right">${pct.toFixed(0)}%</span>
+    </div>`;
+}
+
+function statCard(label, value, color, c) {
+  return `
+    <div style="background:${c.surface};border:1px solid ${c.border};border-radius:6px;padding:16px">
+      <div style="font-size:1.5rem;font-weight:700;letter-spacing:-0.03em;line-height:1;color:${color}">${value}</div>
+      <div style="font-size:0.65rem;color:${c.muted};margin-top:6px;letter-spacing:0.1em;text-transform:uppercase">${label}</div>
     </div>`;
 }
 
@@ -159,9 +167,36 @@ export function mount(container, api) {
       </div>
       ${state.lastError ? `<div style="color:${c.high};font-size:0.75rem;margin-bottom:10px">rpc: ${state.lastError}</div>` : ''}
       ${!last ? `<div style="color:${c.muted}">waiting for first sample…</div>` : `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px">
+        ${statCard('cpu', `${last.cpu.toFixed(0)}%`, pctColor(last.cpu, c), c)}
+        ${statCard('memory', `${last.mem.pct.toFixed(0)}%`, pctColor(last.mem.pct, c), c)}
+        ${statCard('loadavg', last.loadavg.map((n) => n.toFixed(2)).join(' / '), '#8881a8', c)}
+      </div>
       <canvas width="600" height="80" style="display:block;width:100%;height:80px;background:${c.surface};border:1px solid ${c.border};border-radius:6px"></canvas>
       <div style="font-size:0.62rem;color:${c.muted};margin-top:10px;letter-spacing:0.12em;text-transform:uppercase">
         cpu history · ${last.cpu.toFixed(0)}% now · peak ${Math.max(...state.history.map((h) => h.cpu)).toFixed(0)}%
+      </div>
+      <div style="background:${c.surface};border:1px solid ${c.border};border-radius:6px;padding:16px;margin-top:14px">
+        <div style="font-size:0.62rem;color:${c.muted};letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px">
+          ${last.cores.length} cores · 3s refresh
+        </div>
+        ${last.cores.map((p, i) => `
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+            <div style="width:42px;font-size:0.68rem;color:${c.muted};flex-shrink:0">cpu${i}</div>
+            <div style="flex:1;height:5px;background:${c.border};border-radius:2px;overflow:hidden">
+              <div style="height:100%;width:${p.toFixed(0)}%;background:${pctColor(p, c)};border-radius:2px;transition:width .5s ease"></div>
+            </div>
+            <div style="width:34px;font-size:0.68rem;color:${c.muted};text-align:right;flex-shrink:0">${p.toFixed(0)}%</div>
+          </div>`).join('')}
+        <div style="font-size:0.62rem;color:${c.muted};letter-spacing:0.12em;text-transform:uppercase;margin:10px 0 6px">memory</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="flex:1;height:5px;background:${c.border};border-radius:2px;overflow:hidden">
+            <div style="height:100%;width:${last.mem.pct.toFixed(0)}%;background:${pctColor(last.mem.pct, c)};border-radius:2px;transition:width .5s ease"></div>
+          </div>
+          <div style="width:90px;font-size:0.68rem;color:${c.muted};text-align:right;flex-shrink:0">
+            ${(last.mem.used / 2 ** 30).toFixed(1)} / ${(last.mem.total / 2 ** 30).toFixed(1)} GB
+          </div>
+        </div>
       </div>`}`;
     drawSpark(root.querySelector('canvas'), c);
   }
